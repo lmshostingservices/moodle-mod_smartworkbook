@@ -48,8 +48,10 @@ echo $OUTPUT->heading(get_string('modulenameplural', 'smartworkbook'));
 $workbooks = get_all_instances_in_course('smartworkbook', $course);
 
 if (!$workbooks) {
-    notice(get_string('thereareno', 'moodle', get_string('modulenameplural', 'smartworkbook')),
-           new moodle_url('/course/view.php', ['id' => $course->id]));
+    notice(
+        get_string('thereareno', 'moodle', get_string('modulenameplural', 'smartworkbook')),
+        new moodle_url('/course/view.php', ['id' => $course->id])
+    );
 }
 
 $table = new html_table();

@@ -57,29 +57,29 @@ $event->trigger();
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
-$can_grade  = has_capability('mod/smartworkbook:grade', $context);
-$can_manage = has_capability('mod/smartworkbook:manage', $context);
-$can_submit = has_capability('mod/smartworkbook:submit', $context);
+$cangrade  = has_capability('mod/smartworkbook:grade', $context);
+$canmanage = has_capability('mod/smartworkbook:manage', $context);
+$cansubmit = has_capability('mod/smartworkbook:submit', $context);
 
 // Preview bypasses the "published" gate, so only managers may use it.
-$preview = $can_manage ? optional_param('preview', 0, PARAM_INT) : 0;
+$preview = $canmanage ? optional_param('preview', 0, PARAM_INT) : 0;
 
 // Teacher sees management dashboard (unless previewing as student).
 // Server-side redirect (was a JS redirect emitted after the page header).
-if ($can_manage && !$preview) {
+if ($canmanage && !$preview) {
     redirect(new moodle_url('/mod/smartworkbook/teacher.php', ['id' => $id]));
 }
 
 echo $OUTPUT->header();
 
-// Students: check if published (preview bypasses this gate)
+// Students: check if published (preview bypasses this gate).
 if ($workbook->status !== 'published' && !$preview) {
     echo $OUTPUT->box(get_string('notyetpublished', 'smartworkbook'), 'generalbox notifymessage');
     echo $OUTPUT->footer();
     exit;
 }
 
-// Load questions
+// Load questions.
 $questions = $DB->get_records('smartworkbook_question', ['workbookid' => $workbook->id], 'sortorder ASC');
 
 if (empty($questions)) {
@@ -88,26 +88,26 @@ if (empty($questions)) {
     exit;
 }
 
-// In preview mode all submission state is suppressed — teacher sees blank read-only form
+// In preview mode all submission state is suppressed — teacher sees blank read-only form.
 if ($preview) {
     $submission         = null;
-    $is_submitted       = false;
-    $is_reanswer        = false;
-    $is_grades_released = false;
+    $issubmitted       = false;
+    $isreanswer        = false;
+    $isgradesreleased = false;
     $responses          = [];
     $marks              = [];
-    $reanswer_qids      = [];
+    $reanswerqids      = [];
 } else {
-    // Load student submission
+    // Load student submission.
     $submission = $DB->get_record('smartworkbook_submission', [
         'workbookid' => $workbook->id,
         'userid'     => $USER->id,
     ]);
 
-    // Determine submission state
-    $is_submitted       = $submission && in_array($submission->status, ['submitted', 'ai_marked', 'grades_released']);
-    $is_reanswer        = $submission && $submission->status === 'reanswer';
-    $is_grades_released = $submission && $submission->status === 'grades_released';
+    // Determine submission state.
+    $issubmitted       = $submission && in_array($submission->status, ['submitted', 'ai_marked', 'grades_released']);
+    $isreanswer        = $submission && $submission->status === 'reanswer';
+    $isgradesreleased = $submission && $submission->status === 'grades_released';
 
     // Load student responses (keyed by questionid). Auto-save writes responses before any submission
     // record exists, so they must be loaded regardless of submission state - otherwise a reload shows
@@ -121,31 +121,31 @@ if ($preview) {
         $responses[$r->questionid] = $r->responsetext;
     }
 
-    // Load marks — needed when grades released OR re-answer mode (to know which questions are flagged)
+    // Load marks — needed when grades released OR re-answer mode (to know which questions are flagged).
     $marks = [];
-    $reanswer_qids = []; // question IDs flagged for re-answer
-    if ($submission && ($is_grades_released || $is_reanswer)) {
+    $reanswerqids = []; // Question IDs flagged for re-answer.
+    if ($submission && ($isgradesreleased || $isreanswer)) {
         $recs = $DB->get_records('smartworkbook_mark', ['submissionid' => $submission->id]);
         foreach ($recs as $m) {
             $marks[$m->questionid] = $m;
             if ($m->status === 'reanswer') {
-                $reanswer_qids[$m->questionid] = true;
+                $reanswerqids[$m->questionid] = true;
             }
         }
     }
 }
 
-// ---- Marks / passing grade data ----------------------------------------
-// Sum question marks (headings and dochtml structural blocks excluded)
-$total_q_marks = 0.0;
+// Marks / passing grade data.
+// Sum question marks (headings and dochtml structural blocks excluded).
+$totalqmarks = 0.0;
 foreach ($questions as $q) {
     if ($q->qtype !== 'heading' && $q->qtype !== 'dochtml') {
-        $total_q_marks += (float)$q->marks;
+        $totalqmarks += (float)$q->marks;
     }
 }
 
-// Fetch gradepass and grademax from the Moodle grade item
-$grade_item_obj = grade_item::fetch([
+// Fetch gradepass and grademax from the Moodle grade item.
+$gradeitemobj = grade_item::fetch([
     'itemtype'     => 'mod',
     'itemmodule'   => 'smartworkbook',
     'iteminstance' => $workbook->id,
@@ -153,21 +153,22 @@ $grade_item_obj = grade_item::fetch([
 ]);
 $gradepass = 0.0;
 $grademax  = (float)($workbook->grade ?? 100);
-if ($grade_item_obj) {
-    $gradepass = (float)$grade_item_obj->gradepass;
-    $grademax  = max(1, (float)$grade_item_obj->grademax);
+if ($gradeitemobj) {
+    $gradepass = (float)$gradeitemobj->gradepass;
+    $grademax  = max(1, (float)$gradeitemobj->grademax);
 }
 // -------------------------------------------------------------------------
 
-// Heading
+// Heading.
 echo '<div class="sw-workbook-wrap" data-cmid="' . (int)$cm->id . '" data-wbid="' . (int)$workbook->id . '">';
 
-// Preview banner — only shown to teachers in preview mode
+// Preview banner — only shown to teachers in preview mode.
 if ($preview) {
-    $teacher_url = (new moodle_url('/mod/smartworkbook/teacher.php', ['id' => $id]))->out(false);
+    $teacherurl = (new moodle_url('/mod/smartworkbook/teacher.php', ['id' => $id]))->out(false);
     echo '<div class="sw-preview-banner">';
     echo '<div class="sw-preview-banner-icon">';
-    echo '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+    echo '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"' .
+        ' stroke-linecap="round" stroke-linejoin="round">';
     echo '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
     echo '</svg>';
     echo '</div>';
@@ -176,7 +177,7 @@ if ($preview) {
     echo 'Autosave and submission are disabled in preview mode. ';
     echo 'To experience the full student workflow, <strong>log in to Moodle as a real student</strong>.';
     echo '</div>';
-    echo '<a href="' . $teacher_url . '" class="sw-preview-banner-back btn btn-sm btn-outline-secondary">';
+    echo '<a href="' . $teacherurl . '" class="sw-preview-banner-back btn btn-sm btn-outline-secondary">';
     echo '&larr; Back to Dashboard';
     echo '</a>';
     echo '</div>';
@@ -188,38 +189,38 @@ if (!empty($workbook->intro)) {
     echo $OUTPUT->box(format_module_intro('smartworkbook', $workbook, $cm->id), 'generalbox sw-intro', 'intro');
 }
 
-// Marks / passing grade banner — shown to students before they start
-if ($total_q_marks > 0) {
+// Marks / passing grade banner — shown to students before they start.
+if ($totalqmarks > 0) {
     echo '<div class="sw-marks-banner">';
     echo '<div class="sw-marks-banner-inner">';
 
-    // Total marks
+    // Total marks.
     echo '<div class="sw-marks-banner-item">';
     echo '<span class="sw-marks-banner-label">Total marks</span>';
-    echo '<span class="sw-marks-banner-value">' . $total_q_marks . '</span>';
+    echo '<span class="sw-marks-banner-value">' . $totalqmarks . '</span>';
     echo '</div>';
 
-    // Passing grade (only shown when gradepass is set)
+    // Passing grade (only shown when gradepass is set).
     if ($gradepass > 0) {
-        $pass_pct        = round(($gradepass / $grademax) * 100, 1);
-        $pass_raw_marks  = round(($gradepass / $grademax) * $total_q_marks, 1);
+        $passpct        = round(($gradepass / $grademax) * 100, 1);
+        $passrawmarks  = round(($gradepass / $grademax) * $totalqmarks, 1);
         echo '<div class="sw-marks-banner-divider"></div>';
         echo '<div class="sw-marks-banner-item">';
         echo '<span class="sw-marks-banner-label">Pass mark</span>';
-        echo '<span class="sw-marks-banner-value">' . $pass_raw_marks . ' / ' . $total_q_marks . '</span>';
+        echo '<span class="sw-marks-banner-value">' . $passrawmarks . ' / ' . $totalqmarks . '</span>';
         echo '</div>';
         echo '<div class="sw-marks-banner-divider"></div>';
         echo '<div class="sw-marks-banner-item sw-marks-banner-instruction">';
-        echo 'You need to score <strong>' . $pass_pct . '%</strong>';
-        echo ' (' . $pass_raw_marks . '&nbsp;/&nbsp;' . $total_q_marks . ' marks) to successfully complete this activity.';
+        echo 'You need to score <strong>' . $passpct . '%</strong>';
+        echo ' (' . $passrawmarks . '&nbsp;/&nbsp;' . $totalqmarks . ' marks) to successfully complete this activity.';
         echo '</div>';
     }
 
-    echo '</div>'; // .sw-marks-banner-inner
-    echo '</div>'; // .sw-marks-banner
+    echo '</div>'; // End .sw-marks-banner-inner.
+    echo '</div>'; // End .sw-marks-banner.
 }
 
-// Student name (read-only display)
+// Student name (read-only display).
 if (!empty($workbook->showstudentname)) {
     echo '<div class="sw-meta-block">';
     echo '<div class="sw-meta-field sw-meta-field-readonly">';
@@ -229,33 +230,34 @@ if (!empty($workbook->showstudentname)) {
     echo '</div>';
 }
 
-// Group members (editable name inputs)
-$num_gm = (int)($workbook->numgroupmembers ?? 0);
-if ($num_gm > 0) {
-    $meta_data = [];
+// Group members (editable name inputs).
+$numgm = (int)($workbook->numgroupmembers ?? 0);
+if ($numgm > 0) {
+    $metadata = [];
     if ($submission && !empty($submission->meta_json)) {
         $decoded = json_decode($submission->meta_json, true);
         if (is_array($decoded)) {
-            $meta_data = $decoded;
+            $metadata = $decoded;
         }
     }
-    $gm_readonly = ($is_submitted && !$is_reanswer);
+    $gmreadonly = ($issubmitted && !$isreanswer);
     echo '<div class="sw-meta-block sw-group-members-block" data-cmid="' . (int)$cm->id . '">';
     echo '<div class="sw-meta-heading">' . get_string('groupmembers_label', 'smartworkbook') . '</div>';
-    for ($i = 1; $i <= $num_gm; $i++) {
-        $val = s($meta_data['member_' . $i] ?? '');
-        $ro  = $gm_readonly ? ' readonly' : '';
+    for ($i = 1; $i <= $numgm; $i++) {
+        $val = s($metadata['member_' . $i] ?? '');
+        $ro  = $gmreadonly ? ' readonly' : '';
         echo '<div class="sw-meta-field">';
         echo '<span class="sw-meta-label">' . get_string('groupmember_n', 'smartworkbook', $i) . ':</span>';
-        echo '<input class="sw-group-member-input" type="text" data-key="member_' . $i . '" value="' . $val . '"' . $ro . ' placeholder="Enter name...">';
+        echo '<input class="sw-group-member-input" type="text" data-key="member_' . $i . '" value="' . $val . '"' . $ro .
+            ' placeholder="Enter name...">';
         echo '</div>';
     }
     echo '<span class="sw-meta-save-indicator" id="sw-gm-saved" style="display:block;min-height:1.2em;"></span>';
     echo '</div>';
 }
 
-// Grades released: show score card
-if ($is_grades_released && $submission) {
+// Grades released: show score card.
+if ($isgradesreleased && $submission) {
     $earned = round((float)($submission->total_marks ?? 0), 2);
     $max    = round((float)($submission->max_marks ?? 0), 2);
     $pct    = $max > 0 ? round(($earned / $max) * 100, 1) : 0;
@@ -268,39 +270,39 @@ if ($is_grades_released && $submission) {
     echo '</div>';
 }
 
-// Re-answer notice
-if ($is_reanswer) {
+// Re-answer notice.
+if ($isreanswer) {
     echo '<div class="sw-notice sw-notice-warning">';
     echo get_string('reanswer_notice', 'smartworkbook');
     echo '</div>';
 }
 
-// Submitted (awaiting marking) notice
-if ($is_submitted && !$is_grades_released && !$is_reanswer) {
+// Submitted (awaiting marking) notice.
+if ($issubmitted && !$isgradesreleased && !$isreanswer) {
     echo '<div class="sw-notice sw-notice-info">' . get_string('submitted', 'smartworkbook') . '</div>';
 }
 
 // Questions — consecutive heading-type items are grouped into a single
 // flowing instruction block so they render like document body text rather
 // than as individual bold underlined lines.
-$q_array  = array_values((array)$questions);
-$q_count  = count($q_array);
-$qi       = 0;   // index into $q_array
-$q_index  = 0;   // sequential question number (headings excluded)
+$qarray  = array_values((array)$questions);
+$qcount  = count($qarray);
+$qi       = 0;   // Index into $qarray.
+$qindex  = 0;   // Sequential question number (headings excluded).
 
-while ($qi < $q_count) {
-    $q = $q_array[$qi];
+while ($qi < $qcount) {
+    $q = $qarray[$qi];
 
-    // ── Rich HTML block (dochtml): pre-stored HTML display block ──
+    // Rich HTML block (dochtml): pre-stored HTML display block.
     if ($q->qtype === 'dochtml') {
         echo '<div class="sw-doc-html-block">';
-        echo $q->questiontext; // HTML stored in DB from original import — never user-entered
+        echo $q->questiontext; // HTML stored in DB from original import — never user-entered.
         echo '</div>';
         $qi++;
         continue;
     }
 
-    // ── Embedded image block (display-only, no marks/answer) ─────────────
+    // Embedded image block (display-only, no marks/answer).
     if ($q->qtype === 'image') {
         if (!empty($q->questiontext)) {
             echo '<div class="sw-image-block">';
@@ -311,7 +313,7 @@ while ($qi < $q_count) {
         continue;
     }
 
-    // ── YouTube video block (display-only, no marks/answer) ──────────────
+    // YouTube video block (display-only, no marks/answer).
     if ($q->qtype === 'video') {
         if (!empty($q->questiontext)) {
             $vid = smartworkbook_youtube_id($q->questiontext);
@@ -331,35 +333,35 @@ while ($qi < $q_count) {
         continue;
     }
 
-    // ── Instruction block: collect ALL consecutive heading items ───────────
+    // Instruction block: collect ALL consecutive heading items.
     if ($q->qtype === 'heading') {
         // Peek ahead past this heading group to detect whether any answerable
         // questions follow.  If nothing follows (orphaned trailing heading),
         // advance $qi silently and skip rendering — an empty section block at
         // the bottom is confusing and looks like a duplication.
         $peek = $qi;
-        while ($peek < $q_count && $q_array[$peek]->qtype === 'heading') {
+        while ($peek < $qcount && $qarray[$peek]->qtype === 'heading') {
             $peek++;
         }
-        $has_following_questions = false;
-        for ($pk = $peek; $pk < $q_count; $pk++) {
-            if (!in_array($q_array[$pk]->qtype, ['heading', 'dochtml', 'image', 'video'])) {
-                $has_following_questions = true;
+        $hasfollowingquestions = false;
+        for ($pk = $peek; $pk < $qcount; $pk++) {
+            if (!in_array($qarray[$pk]->qtype, ['heading', 'dochtml', 'image', 'video'])) {
+                $hasfollowingquestions = true;
                 break;
             }
         }
 
         $block = [];
-        while ($qi < $q_count && $q_array[$qi]->qtype === 'heading') {
-            $block[] = format_text($q_array[$qi]->questiontext, FORMAT_HTML);
+        while ($qi < $qcount && $qarray[$qi]->qtype === 'heading') {
+            $block[] = format_text($qarray[$qi]->questiontext, FORMAT_HTML);
             $qi++;
         }
 
-        if ($has_following_questions) {
-            $first_plain = strip_tags($block[0] ?? '');
-            $sec_type_v  = smartworkbook_section_type($first_plain);
-            echo '<div class="sw-section-block" data-swtype="' . htmlspecialchars($sec_type_v, ENT_QUOTES | ENT_HTML5) . '">';
-            echo smartworkbook_section_badge_html($first_plain, $block[0] ?? '');
+        if ($hasfollowingquestions) {
+            $firstplain = strip_tags($block[0] ?? '');
+            $sectypev  = smartworkbook_section_type($firstplain);
+            echo '<div class="sw-section-block" data-swtype="' . htmlspecialchars($sectypev, ENT_QUOTES | ENT_HTML5) . '">';
+            echo smartworkbook_section_badge_html($firstplain, $block[0] ?? '');
             if (count($block) > 1) {
                 echo '<div class="sw-section-body">';
                 for ($bi = 1; $bi < count($block); $bi++) {
@@ -369,89 +371,97 @@ while ($qi < $q_count) {
             }
             echo '</div>';
         }
-        continue; // $qi already advanced by inner while
+        continue; // The $qi counter was already advanced by the inner while.
     }
 
-    // ── Answerable question ────────────────────────────────────────────────
+    // Answerable question.
     $answer   = $responses[$q->id] ?? '';
-    $mark_rec = $marks[$q->id] ?? null;
+    $markrec = $marks[$q->id] ?? null;
 
-    $q_index++;
+    $qindex++;
 
-    // Determine read-only per question
-    $read_only = $is_reanswer
-        ? !isset($reanswer_qids[$q->id])
-        : $is_submitted;
+    // Determine read-only per question.
+    $readonly = $isreanswer
+        ? !isset($reanswerqids[$q->id])
+        : $issubmitted;
 
     echo '<div class="sw-question" data-qid="' . (int)$q->id . '" data-qtype="' . s($q->qtype) . '">';
 
-    // Question header
+    // Question header.
     echo '<div class="sw-question-header">';
     $label = !empty($q->label)
         ? '<span class="sw-q-label">' . s($q->label) . '</span> '
-        : '<span class="sw-q-label">Q' . $q_index . '</span> ';
+        : '<span class="sw-q-label">Q' . $qindex . '</span> ';
     echo $label;
     echo '<span class="sw-q-marks sw-q-marks-avail">' . $q->marks . ' mark' . ($q->marks != 1 ? 's' : '') . '</span>';
     echo '</div>';
 
     echo '<div class="sw-question-body">' . format_text($q->questiontext, FORMAT_HTML) . '</div>';
 
-    // Re-answer flag (shown above the input when this question is flagged)
-    if ($is_reanswer && isset($reanswer_qids[$q->id])) {
+    // Re-answer flag (shown above the input when this question is flagged).
+    if ($isreanswer && isset($reanswerqids[$q->id])) {
         echo '<div class="sw-reanswer-flag">' . get_string('reanswerflag', 'smartworkbook') . '</div>';
     }
 
-    // Answer area
+    // Answer area.
     if ($q->qtype === 'yesno') {
-        $yes_checked = ($answer === 'Yes') ? ' checked' : '';
-        $no_checked  = ($answer === 'No') ? ' checked' : '';
-        echo '<div class="sw-answer sw-yesno" ' . ($read_only ? 'data-readonly="1"' : '') . '>';
-        echo '<label><input type="radio" name="yesno_' . $q->id . '" value="Yes"' . $yes_checked . ($read_only ? ' disabled' : '') . '> Yes</label>';
-        echo '<label><input type="radio" name="yesno_' . $q->id . '" value="No"' . $no_checked . ($read_only ? ' disabled' : '') . '> No</label>';
+        $yeschecked = ($answer === 'Yes') ? ' checked' : '';
+        $nochecked  = ($answer === 'No') ? ' checked' : '';
+        echo '<div class="sw-answer sw-yesno" ' . ($readonly ? 'data-readonly="1"' : '') . '>';
+        echo '<label><input type="radio" name="yesno_' . $q->id . '" value="Yes"' . $yeschecked
+            . ($readonly ? ' disabled' : '') . '> Yes</label>';
+        echo '<label><input type="radio" name="yesno_' . $q->id . '" value="No"' . $nochecked . ($readonly ? ' disabled' : '')
+            . '> No</label>';
         echo '</div>';
     } else if ($q->qtype === 'rating') {
-        echo '<div class="sw-answer sw-rating" ' . ($read_only ? 'data-readonly="1"' : '') . '>';
+        echo '<div class="sw-answer sw-rating" ' . ($readonly ? 'data-readonly="1"' : '') . '>';
         for ($r = 1; $r <= 5; $r++) {
             $checked = ($answer == $r) ? ' checked' : '';
-            echo '<label class="sw-rating-label"><input type="radio" name="rating_' . $q->id . '" value="' . $r . '"' . $checked . ($read_only ? ' disabled' : '') . '> ' . $r . '</label>';
+            echo '<label class="sw-rating-label"><input type="radio" name="rating_' . $q->id . '" value="' . $r . '"'
+                . $checked . ($readonly ? ' disabled' : '') . '> ' . $r . '</label>';
         }
         echo '</div>';
     } else if ($q->qtype === 'table') {
         // Try to detect a structured multi-column table from model_answer JSON.
-        $tbl_def = null;
+        $tbldef = null;
         if (!empty($q->model_answer)) {
-            $tbl_decoded = json_decode($q->model_answer, true);
-            if (is_array($tbl_decoded) && !empty($tbl_decoded['sw_table'])) {
-                $tbl_def = $tbl_decoded;
+            $tbldecoded = json_decode($q->model_answer, true);
+            if (is_array($tbldecoded) && !empty($tbldecoded['sw_table'])) {
+                $tbldef = $tbldecoded;
             }
         }
 
         // Parse student response (format depends on table type).
-        $resp_data = [];
+        $respdata = [];
         if (!empty($answer)) {
             $rd = json_decode($answer, true);
             if (is_array($rd)) {
-                $resp_data = $rd;
+                $respdata = $rd;
             }
         }
 
-        if ($tbl_def) {
-            // ── Structured multi-column table ──────────────────────────────
-            $hdr_bg  = preg_replace('/[^#a-zA-Z0-9]/', '', $tbl_def['header_bg'] ?? '#334155');
-            $headers = $tbl_def['headers'] ?? [];
-            $rows    = $tbl_def['rows'] ?? [];
-            $has_edit = false;
+        if ($tbldef) {
+            // Structured multi-column table.
+            $hdrbg  = preg_replace('/[^#a-zA-Z0-9]/', '', $tbldef['header_bg'] ?? '#334155');
+            $headers = $tbldef['headers'] ?? [];
+            $rows    = $tbldef['rows'] ?? [];
+            $hasedit = false;
             foreach ($rows as $tr) {
-                foreach ($tr as $tc) { if (!empty($tc['e'])) { $has_edit = true; break 2; } }
+                foreach ($tr as $tc) {
+                    if (!empty($tc['e'])) {
+                        $hasedit = true;
+                        break 2;
+                    }
+                }
             }
-            $ro_attr = $read_only ? ' readonly' : '';
+            $roattr = $readonly ? ' readonly' : '';
 
             echo '<div class="sw-answer-wrap sw-stable-wrap">';
             echo '<table class="sw-stable" data-qid="' . (int)$q->id . '">';
             if ($headers) {
                 echo '<thead><tr>';
                 foreach ($headers as $th) {
-                    echo '<th class="sw-stable-th" style="background:' . $hdr_bg . '">' . s($th) . '</th>';
+                    echo '<th class="sw-stable-th" style="background:' . $hdrbg . '">' . s($th) . '</th>';
                 }
                 echo '</tr></thead>';
             }
@@ -459,17 +469,17 @@ while ($qi < $q_count) {
             foreach ($rows as $ri => $row) {
                 echo '<tr class="' . ($ri % 2 === 0 ? 'sw-stable-even' : 'sw-stable-odd') . '">';
                 foreach ($row as $ci => $cell) {
-                    $is_edit   = !empty($cell['e']);
-                    $cell_key  = $ri . ',' . $ci;
-                    if ($is_edit) {
-                        $stu_val = s($resp_data[$cell_key] ?? '');
+                    $isedit   = !empty($cell['e']);
+                    $cellkey  = $ri . ',' . $ci;
+                    if ($isedit) {
+                        $stuval = s($respdata[$cellkey] ?? '');
                         echo '<td class="sw-stable-td sw-stable-td-input">';
                         echo '<input class="sw-stable-cell sw-table-cell"'
                             . ' type="text"'
                             . ' data-qid="' . (int)$q->id . '"'
-                            . ' data-key="' . $cell_key . '"'
-                            . ' value="' . $stu_val . '"'
-                            . $ro_attr
+                            . ' data-key="' . $cellkey . '"'
+                            . ' value="' . $stuval . '"'
+                            . $roattr
                             . ' placeholder="...">';
                         echo '</td>';
                     } else {
@@ -479,24 +489,26 @@ while ($qi < $q_count) {
                 echo '</tr>';
             }
             echo '</tbody></table>';
-            if ($has_edit) {
+            if ($hasedit) {
                 echo '<span class="sw-save-indicator" id="sw-saved-' . (int)$q->id . '"></span>';
             }
             echo '</div>';
-
         } else {
-            // ── Legacy 2-column table (no structured definition) ───────────
-            $num_rows = max(3, min(10, (int)$q->marks));
-            $ro_attr  = $read_only ? ' readonly' : '';
+            // Legacy 2-column table (no structured definition).
+            $numrows = max(3, min(10, (int)$q->marks));
+            $roattr  = $readonly ? ' readonly' : '';
             echo '<div class="sw-answer-wrap sw-table-answer-wrap">';
             echo '<table class="sw-table-input-grid" data-qid="' . (int)$q->id . '">';
             echo '<thead><tr><th>Item</th><th>Response</th></tr></thead><tbody>';
-            for ($row = 0; $row < $num_rows; $row++) {
-                $item_val = s($resp_data[$row]['item'] ?? '');
-                $resp_val = s($resp_data[$row]['response'] ?? '');
+            for ($row = 0; $row < $numrows; $row++) {
+                $itemval = s($respdata[$row]['item'] ?? '');
+                $respval = s($respdata[$row]['response'] ?? '');
                 echo '<tr>';
-                echo '<td><input class="sw-table-cell" data-qid="' . (int)$q->id . '" data-row="' . $row . '" data-col="item" type="text" value="' . $item_val . '"' . $ro_attr . ' placeholder="Item ' . ($row + 1) . '"></td>';
-                echo '<td><input class="sw-table-cell" data-qid="' . (int)$q->id . '" data-row="' . $row . '" data-col="response" type="text" value="' . $resp_val . '"' . $ro_attr . ' placeholder="Response..."></td>';
+                echo '<td><input class="sw-table-cell" data-qid="' . (int)$q->id . '" data-row="' . $row .
+                    '" data-col="item" type="text" value="' . $itemval . '"' . $roattr . ' placeholder="Item ' . ($row + 1)
+                        . '"></td>';
+                echo '<td><input class="sw-table-cell" data-qid="' . (int)$q->id . '" data-row="' . $row .
+                    '" data-col="response" type="text" value="' . $respval . '"' . $roattr . ' placeholder="Response..."></td>';
                 echo '</tr>';
             }
             echo '</tbody></table>';
@@ -506,38 +518,39 @@ while ($qi < $q_count) {
     } else {
         $rows = ($q->qtype === 'long') ? 6 : 3;
         echo '<div class="sw-answer-wrap">';
-        echo '<textarea class="sw-answer-text" data-qid="' . (int)$q->id . '" rows="' . $rows . '" placeholder="Type your answer here..."' . ($read_only ? ' readonly' : '') . '>' . s($answer) . '</textarea>';
+        echo '<textarea class="sw-answer-text" data-qid="' . (int)$q->id . '" rows="' . $rows .
+            '" placeholder="Type your answer here..."' . ($readonly ? ' readonly' : '') . '>' . s($answer) . '</textarea>';
         echo '<span class="sw-save-indicator" id="sw-saved-' . (int)$q->id . '"></span>';
         echo '</div>';
     }
 
-    // Per-question feedback (grades released)
-    if ($is_grades_released && $mark_rec) {
-        $final_mark   = $mark_rec->teacher_mark ?? $mark_rec->ai_mark ?? 0;
-        $comment      = $mark_rec->teacher_comment ?? $mark_rec->ai_comment ?? '';
-        $was_reanswer = ($mark_rec->status === 'reanswer');
+    // Per-question feedback (grades released).
+    if ($isgradesreleased && $markrec) {
+        $finalmark   = $markrec->teacher_mark ?? $markrec->ai_mark ?? 0;
+        $comment      = $markrec->teacher_comment ?? $markrec->ai_comment ?? '';
+        $wasreanswer = ($markrec->status === 'reanswer');
 
         echo '<div class="sw-feedback-block">';
-        if ($was_reanswer) {
+        if ($wasreanswer) {
             echo '<div class="sw-reanswer-flag">' . get_string('reanswerflag', 'smartworkbook') . '</div>';
         }
-        echo '<div class="sw-mark-awarded">' . round((float)$final_mark, 2) . ' / ' . $q->marks . ' marks</div>';
+        echo '<div class="sw-mark-awarded">' . round((float)$finalmark, 2) . ' / ' . $q->marks . ' marks</div>';
         if ($comment) {
             echo '<div class="sw-mark-comment">' . format_text($comment, FORMAT_HTML) . '</div>';
         }
         echo '</div>';
     }
 
-    echo '</div>'; // .sw-question
+    echo '</div>'; // End .sw-question.
     $qi++;
 }
 
-// Submit / Resubmit button (hidden in preview mode)
-$show_submit = !$preview && !$is_submitted && $can_submit;
-$show_resubmit = !$preview && $is_reanswer && $can_submit;
+// Submit / Resubmit button (hidden in preview mode).
+$showsubmit = !$preview && !$issubmitted && $cansubmit;
+$showresubmit = !$preview && $isreanswer && $cansubmit;
 
-if ($show_submit || $show_resubmit) {
-    $btn_label = $is_reanswer
+if ($showsubmit || $showresubmit) {
+    $btnlabel = $isreanswer
         ? get_string('resubmitworkbook', 'smartworkbook')
         : get_string('submitworkbook', 'smartworkbook');
     echo '<div class="sw-submit-row">';
@@ -545,20 +558,20 @@ if ($show_submit || $show_resubmit) {
     echo get_string('saveprogress', 'smartworkbook');
     echo '</button>';
     echo '<button class="btn btn-primary btn-lg sw-submit-btn" id="sw-submit-btn" data-cmid="' . (int)$cm->id . '">';
-    echo $btn_label;
+    echo $btnlabel;
     echo '</button>';
     echo '</div>';
 }
 
-echo '</div>'; // .sw-workbook-wrap
+echo '</div>'; // End .sw-workbook-wrap.
 
-// Pass data to AMD — disabled in preview mode (no autosave/submission behaviour needed)
+// Pass data to AMD — disabled in preview mode (no autosave/submission behaviour needed).
 if (!$preview) {
     $PAGE->requires->js_call_amd('mod_smartworkbook/smartworkbook', 'init', [
         (int)$cm->id,
         (int)$workbook->id,
-        $is_submitted,
-        $is_reanswer,
+        $issubmitted,
+        $isreanswer,
     ]);
 }
 

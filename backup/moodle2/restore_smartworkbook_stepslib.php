@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Reads smartworkbook.xml and writes all rows into the live database.
  *
@@ -93,7 +91,7 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
         return $this->prepare_activity_structure($paths);
     }
 
-    // ── Processors ────────────────────────────────────────────────────────
+    // Processors.
 
     /**
      * Insert the main smartworkbook instance row.
@@ -101,6 +99,8 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
      * Called once per restore.  After inserting, calls apply_activity_instance()
      * which (a) updates the course_module record to point at the new row ID and
      * (b) registers the 'smartworkbook' old→new mapping used by nested elements.
+     *
+     * @param \stdClass $data
      */
     protected function process_smartworkbook($data) {
         global $DB;
@@ -111,7 +111,7 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
         // Remap course to the destination course.
         $data->course = $this->get_courseid();
 
-        // source_fileid is an mdl_files.id from the source site — meaningless here.
+        // Source_fileid is an mdl_files.id from the source site — meaningless here.
         // source_filename is kept so the teacher can see the original document name.
         unset($data->source_fileid);
 
@@ -133,6 +133,8 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
      *
      * The mapping is consumed by process_smartworkbook_mark() and
      * process_smartworkbook_response() to remap questionid references.
+     *
+     * @param \stdClass $data
      */
     protected function process_smartworkbook_question($data) {
         global $DB;
@@ -155,6 +157,8 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
      * Insert a student submission record and record the old→new submission mapping.
      *
      * userid and graderid are remapped through Moodle's user-matching logic.
+     *
+     * @param \stdClass $data
      */
     protected function process_smartworkbook_submission($data) {
         global $DB;
@@ -190,6 +194,8 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
      *
      * submissionid is resolved via the 'smartworkbook_submission' mapping.
      * questionid   is resolved via the 'smartworkbook_question'   mapping.
+     *
+     * @param \stdClass $data
      */
     protected function process_smartworkbook_mark($data) {
         global $DB;
@@ -213,6 +219,8 @@ class restore_smartworkbook_activity_structure_step extends restore_activity_str
      * workbookid is resolved from the ancestor smartworkbook element.
      * questionid is resolved via the 'smartworkbook_question' mapping.
      * userid     is resolved via Moodle's user-matching logic.
+     *
+     * @param \stdClass $data
      */
     protected function process_smartworkbook_response($data) {
         global $DB;

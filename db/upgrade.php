@@ -58,9 +58,11 @@ function smartworkbook_upgrade_sync_schema_with_install_xml(): void {
         // Indexes (non-key).
         foreach ($xmltable->getIndexes() as $xmlindex) {
             $table = new xmldb_table($xmltable->getName());
-            $index = new xmldb_index($xmlindex->getName(),
+            $index = new xmldb_index(
+                $xmlindex->getName(),
                 $xmlindex->getUnique() ? XMLDB_INDEX_UNIQUE : XMLDB_INDEX_NOTUNIQUE,
-                $xmlindex->getFields());
+                $xmlindex->getFields()
+            );
             if (!$dbman->index_exists($table, $index)) {
                 if ($xmlindex->getUnique()) {
                     // Do not fail the upgrade if duplicates already exist; report instead.
@@ -90,7 +92,7 @@ function xmldb_smartworkbook_upgrade($oldversion) {
     }
 
     if ($oldversion < 2026102300) {
-        // v1.0.77: repair schema drift on long-lived installs.
+        // V1.0.77: repair schema drift on long-lived installs.
         smartworkbook_upgrade_sync_schema_with_install_xml();
         upgrade_mod_savepoint(true, 2026102300, 'smartworkbook');
     }

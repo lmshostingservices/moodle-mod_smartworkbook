@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Defines the XML structure serialised to smartworkbook.xml.
  *
@@ -53,11 +51,14 @@ defined('MOODLE_INTERNAL') || die();
  *  </activity>
  */
 class backup_smartworkbook_activity_structure_step extends backup_activity_structure_step {
+    /**
+     * Define structure.
+     */
     protected function define_structure() {
 
         $userinfo = $this->get_setting_value('userinfo');
 
-        // ── Main activity record ────────────────────────────────────────────
+        // Main activity record
         // source_fileid is a raw mdl_files.id that is meaningless outside this
         // Moodle instance, so we deliberately omit it.  source_filename (the
         // original document name) is kept so the teacher can see what was used.
@@ -77,7 +78,7 @@ class backup_smartworkbook_activity_structure_step extends backup_activity_struc
             'timemodified',
         ]);
 
-        // ── Questions (always backed up, these are the workbook content) ────
+        // Questions (always backed up, these are the workbook content).
         $questions = new backup_nested_element('questions');
         $question  = new backup_nested_element('question', ['id'], [
             'sortorder',
@@ -95,9 +96,9 @@ class backup_smartworkbook_activity_structure_step extends backup_activity_struc
         $workbook->add_child($questions);
         $questions->add_child($question);
 
-        // ── User data (submissions, marks, responses) ───────────────────────
+        // User data (submissions, marks, responses).
         if ($userinfo) {
-            // Submissions: one record per student who opened the workbook
+            // Submissions: one record per student who opened the workbook.
             $submissions = new backup_nested_element('submissions');
             $submission  = new backup_nested_element('submission', ['id'], [
                 'userid',
@@ -114,7 +115,7 @@ class backup_smartworkbook_activity_structure_step extends backup_activity_struc
                 'timegraded',
             ]);
 
-            // Marks: per-question AI/teacher marks, children of their submission
+            // Marks: per-question AI/teacher marks, children of their submission.
             $marks = new backup_nested_element('marks');
             $mark  = new backup_nested_element('mark', ['id'], [
                 'questionid',
@@ -148,25 +149,35 @@ class backup_smartworkbook_activity_structure_step extends backup_activity_struc
             $responses->add_child($response);
         }
 
-        // ── Data sources ────────────────────────────────────────────────────
-        $workbook->set_source_table('smartworkbook',
-            ['id' => backup::VAR_ACTIVITYID]);
+        // Data sources.
+        $workbook->set_source_table(
+            'smartworkbook',
+            ['id' => backup::VAR_ACTIVITYID]
+        );
 
-        $question->set_source_table('smartworkbook_question',
-            ['workbookid' => backup::VAR_PARENTID]);
+        $question->set_source_table(
+            'smartworkbook_question',
+            ['workbookid' => backup::VAR_PARENTID]
+        );
 
         if ($userinfo) {
-            $submission->set_source_table('smartworkbook_submission',
-                ['workbookid' => backup::VAR_PARENTID]);
+            $submission->set_source_table(
+                'smartworkbook_submission',
+                ['workbookid' => backup::VAR_PARENTID]
+            );
 
-            $mark->set_source_table('smartworkbook_mark',
-                ['submissionid' => backup::VAR_PARENTID]);
+            $mark->set_source_table(
+                'smartworkbook_mark',
+                ['submissionid' => backup::VAR_PARENTID]
+            );
 
-            $response->set_source_table('smartworkbook_response',
-                ['workbookid' => backup::VAR_PARENTID]);
+            $response->set_source_table(
+                'smartworkbook_response',
+                ['workbookid' => backup::VAR_PARENTID]
+            );
         }
 
-        // ── ID annotations for user/question remapping on restore ───────────
+        // ID annotations for user/question remapping on restore
         // Questions: the backup framework needs to know the IDs so that marks
         // and responses (which reference questionid) can be remapped.
         $question->annotate_ids('smartworkbook_question', 'id');
@@ -182,7 +193,7 @@ class backup_smartworkbook_activity_structure_step extends backup_activity_struc
             $response->annotate_ids('smartworkbook_question', 'questionid');
         }
 
-        // ── Annotate files in the intro ─────────────────────────────────────
+        // Annotate files in the intro.
         $workbook->annotate_files('mod_smartworkbook', 'intro', null);
 
         return $this->prepare_activity_structure($workbook);

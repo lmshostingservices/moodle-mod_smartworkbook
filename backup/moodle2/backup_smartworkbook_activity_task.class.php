@@ -78,15 +78,15 @@ class backup_smartworkbook_activity_task extends backup_activity_task {
 
         $base = preg_quote($CFG->wwwroot, '/');
 
-        // Activity list page:  .../mod/smartworkbook/index.php?id=<courseid>
+        // Activity list page:  .../mod/smartworkbook/index.php?id=<courseid>.
         $search  = '/(' . $base . '\/mod\/smartworkbook\/index\.php\?id\=)([0-9]+)/';
         $content = preg_replace($search, '$@SMARTWORKBOOKINDEX*$2@$', $content);
 
-        // Activity view page:  .../mod/smartworkbook/view.php?id=<cmid>
+        // Activity view page:  .../mod/smartworkbook/view.php?id=<cmid>.
         $search  = '/(' . $base . '\/mod\/smartworkbook\/view\.php\?id\=)([0-9]+)/';
         $content = preg_replace($search, '$@SMARTWORKBOOKVIEWBYID*$2@$', $content);
 
-        // Teacher dashboard:   .../mod/smartworkbook/teacher.php?id=<cmid>
+        // Teacher dashboard:   .../mod/smartworkbook/teacher.php?id=<cmid>.
         $search  = '/(' . $base . '\/mod\/smartworkbook\/teacher\.php\?id\=)([0-9]+)/';
         $content = preg_replace($search, '$@SMARTWORKBOOKTEACHERBYID*$2@$', $content);
 

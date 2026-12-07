@@ -19,6 +19,10 @@ namespace mod_smartworkbook;
 use mod_smartworkbook\local\byok\docx_text;
 use mod_smartworkbook\local\byok\engine;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(docx_text::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(local\byok\dingbats::class)]
 /**
  * Tests for converting workbooks, AI marking and model answers on the site's own AI.
  *
@@ -34,10 +38,6 @@ use mod_smartworkbook\local\byok\engine;
  * @covers     \mod_smartworkbook\local\byok\docx_text
  * @covers     \mod_smartworkbook\local\byok\dingbats
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(docx_text::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(local\byok\dingbats::class)]
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked text provider received (decoded bodies). */
     protected $requests = [];

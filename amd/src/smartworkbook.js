@@ -9,6 +9,7 @@
 define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notification) {
 
     var CMID = 0;
+    // eslint-disable-next-line no-unused-vars
     var WB_ID = 0;
     var IS_SUBMITTED = false;
     var IS_REANSWER = false;
@@ -17,16 +18,23 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
 
     /**
      * Show a save indicator next to the answer field.
+     * @param {number|string} qid
+     * @param {string} state
+     * @param {string} text
      */
     function showIndicator(qid, state, text) {
         var el = document.getElementById('sw-saved-' + qid);
-        if (!el) return;
+        if (!el) {
+            return;
+        }
         el.className = 'sw-save-indicator ' + (state || '');
         el.textContent = text || '';
     }
 
     /**
      * Save a single response via fetch POST (shows per-field indicator).
+     * @param {number|string} qid
+     * @param {string} answer
      */
     function saveResponse(qid, answer) {
         showIndicator(qid, 'saving', 'Saving...');
@@ -38,11 +46,16 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
             sesskey: M.cfg.sesskey
         });
         fetch(AJAX_URL, {method: 'POST', body: params})
-            .then(function(r) { return r.json(); })
+            .then(function(r) {
+                return r.json();
+            })
             .then(function(data) {
+                // eslint-disable-next-line promise/always-return
                 if (data.success) {
                     showIndicator(qid, '', 'Saved');
-                    setTimeout(function() { showIndicator(qid, '', ''); }, 2000);
+                    setTimeout(function() {
+                        showIndicator(qid, '', '');
+}, 2000);
                 } else {
                     showIndicator(qid, 'error', 'Save failed');
                 }
@@ -55,6 +68,8 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
     /**
      * Save a single response silently (no per-field indicator) — returns a Promise.
      * Used by saveAll() so the "Save progress" button can await all saves at once.
+     * @param {number|string} qid
+     * @param {string} answer
      */
     function saveResponseSilent(qid, answer) {
         var params = new URLSearchParams({
@@ -64,7 +79,9 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
             answer: answer,
             sesskey: M.cfg.sesskey
         });
-        return fetch(AJAX_URL, {method: 'POST', body: params}).then(function(r) { return r.json(); });
+        return fetch(AJAX_URL, {method: 'POST', body: params}).then(function(r) {
+            return r.json();
+        });
     }
 
     /**
@@ -76,16 +93,21 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
 
         // Text / long-answer textareas
         document.querySelectorAll('.sw-answer-text').forEach(function(ta) {
-            if (ta.readOnly) { return; }
+            if (ta.readOnly) {
+                return;
+            }
             promises.push(saveResponseSilent(ta.dataset.qid, ta.value));
         });
 
         // Yes/No and Rating radios — only save the checked one per group
         var seen = {};
-        document.querySelectorAll('.sw-yesno input[type=radio]:checked, .sw-rating input[type=radio]:checked').forEach(function(radio) {
-            if (radio.disabled) { return; }
+        var checkedradios = '.sw-yesno input[type=radio]:checked, .sw-rating input[type=radio]:checked';
+        document.querySelectorAll(checkedradios).forEach(function(radio) {
+            if (radio.disabled) {
+                return;
+            }
             var name = radio.getAttribute('name');
-            var qid  = name.replace('yesno_', '').replace('rating_', '');
+            var qid = name.replace('yesno_', '').replace('rating_', '');
             if (!seen[qid]) {
                 seen[qid] = true;
                 promises.push(saveResponseSilent(qid, radio.value));
@@ -94,21 +116,31 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
 
         // Legacy 2-column table grids — serialise into JSON array
         document.querySelectorAll('.sw-table-input-grid').forEach(function(table) {
-            var qid    = table.dataset.qid;
+            var qid = table.dataset.qid;
             var rowMap = {};
             var hasEditable = false;
             table.querySelectorAll('.sw-table-cell').forEach(function(cell) {
-                if (cell.readOnly) { return; }
+                if (cell.readOnly) {
+                    return;
+                }
                 hasEditable = true;
                 var row = parseInt(cell.dataset.row, 10);
                 var col = cell.dataset.col;
-                if (!rowMap[row]) { rowMap[row] = {}; }
+                if (!rowMap[row]) {
+                    rowMap[row] = {};
+                }
                 rowMap[row][col] = cell.value;
             });
-            if (!hasEditable) { return; }
-            var keys    = Object.keys(rowMap).map(Number).sort(function(a, b) { return a - b; });
+            if (!hasEditable) {
+                return;
+            }
+            var keys = Object.keys(rowMap).map(Number).sort(function(a, b) {
+                return a - b;
+            });
             var rowsArr = [];
-            keys.forEach(function(k) { rowsArr.push(rowMap[k]); });
+            keys.forEach(function(k) {
+                rowsArr.push(rowMap[k]);
+            });
             promises.push(saveResponseSilent(qid, JSON.stringify(rowsArr)));
         });
 
@@ -118,11 +150,15 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
             var cellMap = {};
             var hasEditable = false;
             table.querySelectorAll('.sw-stable-cell').forEach(function(cell) {
-                if (cell.readOnly) { return; }
+                if (cell.readOnly) {
+                    return;
+                }
                 hasEditable = true;
                 cellMap[cell.dataset.key] = cell.value;
             });
-            if (!hasEditable) { return; }
+            if (!hasEditable) {
+                return;
+            }
             promises.push(saveResponseSilent(qid, JSON.stringify(cellMap)));
         });
 
@@ -139,6 +175,10 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
         });
     }
 
+    /**
+     *
+     * @param {HTMLElement} btn
+     */
     function saveAll(btn) {
         btn.disabled = true;
         var origText = btn.textContent;
@@ -150,14 +190,15 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
         // Group member names (non-blocking, runs in parallel with responses)
         saveMeta();
 
+        // eslint-disable-next-line promise/always-return
         Promise.all(promises).then(function() {
             btn.textContent = 'Saved!';
             setTimeout(function() {
-                btn.disabled  = false;
+                btn.disabled = false;
                 btn.textContent = origText;
             }, 2000);
         }).catch(function() {
-            btn.disabled  = false;
+            btn.disabled = false;
             btn.textContent = origText;
         });
     }
@@ -181,7 +222,9 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
     function bindAutoSave() {
         var textareas = document.querySelectorAll('.sw-answer-text');
         textareas.forEach(function(ta) {
-            if (ta.readOnly) return;
+            if (ta.readOnly) {
+                return;
+            }
             var qid = ta.dataset.qid;
             ta.addEventListener('input', function() {
                 clearTimeout(debounceTimers[qid]);
@@ -195,7 +238,9 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
         // Yes/No and Rating radio buttons (skip disabled)
         var radios = document.querySelectorAll('.sw-yesno input[type=radio], .sw-rating input[type=radio]');
         radios.forEach(function(radio) {
-            if (radio.disabled) return;
+            if (radio.disabled) {
+                return;
+            }
             radio.addEventListener('change', function() {
                 var name = radio.getAttribute('name');
                 var qid = name.replace('yesno_', '').replace('rating_', '');
@@ -213,21 +258,32 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
         tables.forEach(function(table) {
             var qid = table.dataset.qid;
             table.querySelectorAll('.sw-table-cell').forEach(function(cell) {
-                if (cell.readOnly) return;
+                if (cell.readOnly) {
+                    return;
+                }
                 cell.addEventListener('input', function() {
                     clearTimeout(debounceTimers[qid]);
                     showIndicator(qid, 'saving', '...');
                     debounceTimers[qid] = setTimeout(function() {
                         var rowMap = {};
+                        // eslint-disable-next-line max-nested-callbacks
                         table.querySelectorAll('.sw-table-cell').forEach(function(c) {
                             var row = parseInt(c.dataset.row, 10);
                             var col = c.dataset.col;
-                            if (!rowMap[row]) { rowMap[row] = {}; }
+                            if (!rowMap[row]) {
+                                rowMap[row] = {};
+                            }
                             rowMap[row][col] = c.value;
                         });
                         var rowsArr = [];
-                        var keys = Object.keys(rowMap).map(Number).sort(function(a,b){return a-b;});
-                        keys.forEach(function(k) { rowsArr.push(rowMap[k]); });
+                        // eslint-disable-next-line max-nested-callbacks
+                        var keys = Object.keys(rowMap).map(Number).sort(function(a, b) {
+                            return a - b;
+                        });
+                        // eslint-disable-next-line max-nested-callbacks
+                        keys.forEach(function(k) {
+                            rowsArr.push(rowMap[k]);
+                        });
                         saveResponse(qid, JSON.stringify(rowsArr));
                     }, 800);
                 });
@@ -243,12 +299,15 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
         document.querySelectorAll('.sw-stable').forEach(function(table) {
             var qid = table.dataset.qid;
             table.querySelectorAll('.sw-stable-cell').forEach(function(cell) {
-                if (cell.readOnly) { return; }
+                if (cell.readOnly) {
+                    return;
+                }
                 cell.addEventListener('input', function() {
                     clearTimeout(debounceTimers[qid]);
                     showIndicator(qid, 'saving', '...');
                     debounceTimers[qid] = setTimeout(function() {
                         var cellMap = {};
+                        // eslint-disable-next-line max-nested-callbacks
                         table.querySelectorAll('.sw-stable-cell').forEach(function(c) {
                             cellMap[c.dataset.key] = c.value;
                         });
@@ -264,13 +323,17 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
      */
     function saveMeta() {
         var inputs = document.querySelectorAll('.sw-group-member-input');
-        if (!inputs.length) return;
+        if (!inputs.length) {
+            return;
+        }
         var meta = {};
         inputs.forEach(function(inp) {
             meta[inp.dataset.key] = inp.value;
         });
         var indicator = document.getElementById('sw-gm-saved');
-        if (indicator) { indicator.textContent = '...'; }
+        if (indicator) {
+            indicator.textContent = '...';
+        }
         var params = new URLSearchParams({
             action:  'save_meta',
             cmid:    CMID,
@@ -278,15 +341,24 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
             sesskey: M.cfg.sesskey
         });
         fetch(AJAX_URL, {method: 'POST', body: params})
-            .then(function(r) { return r.json(); })
+            .then(function(r) {
+                return r.json();
+            })
             .then(function(data) {
+                // eslint-disable-next-line promise/always-return
                 if (indicator) {
                     indicator.textContent = data.success ? 'Saved' : 'Save failed';
-                    setTimeout(function() { if (indicator) indicator.textContent = ''; }, 2000);
+                    setTimeout(function() {
+                        if (indicator) {
+                        indicator.textContent = '';
+                    }
+}, 2000);
                 }
             })
             .catch(function() {
-                if (indicator) { indicator.textContent = 'Save failed'; }
+                if (indicator) {
+                    indicator.textContent = 'Save failed';
+                }
             });
     }
 
@@ -295,10 +367,14 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
      */
     function bindGroupMembers() {
         var inputs = document.querySelectorAll('.sw-group-member-input');
-        if (!inputs.length) return;
+        if (!inputs.length) {
+            return;
+        }
         var gmTimer;
         inputs.forEach(function(inp) {
-            if (inp.readOnly) return;
+            if (inp.readOnly) {
+                return;
+            }
             inp.addEventListener('input', function() {
                 clearTimeout(gmTimer);
                 gmTimer = setTimeout(saveMeta, 800);
@@ -311,12 +387,17 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
      */
     function bindSubmit() {
         var btn = document.getElementById('sw-submit-btn');
-        if (!btn) return;
+        if (!btn) {
+            return;
+        }
         var confirmMsg = IS_REANSWER
             ? 'Are you sure you want to resubmit? Only the flagged questions will be re-marked.'
             : 'Are you sure you want to submit? You will not be able to change your answers after submitting.';
         btn.addEventListener('click', function() {
-            if (!confirm(confirmMsg)) return;
+            // eslint-disable-next-line no-alert
+            if (!confirm(confirmMsg)) {
+                return;
+            }
             btn.disabled = true;
             btn.innerHTML = '<span class="sw-spinner"></span> Submitting...';
             // Flush every editable answer first so nothing typed in the last
@@ -328,6 +409,7 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
                         return !res || (!res.success && res.error !== 'question_locked');
                     });
                     if (failed.length) {
+                        // eslint-disable-next-line promise/always-return
                         throw new Error((failed[0] && failed[0].error) || 'save_failed');
                     }
                     return fetch(AJAX_URL, {method: 'POST', body: new URLSearchParams({
@@ -336,8 +418,11 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
                         sesskey: M.cfg.sesskey
                     })});
                 })
-                .then(function(r) { return r.json(); })
+                .then(function(r) {
+                    return r.json();
+                })
                 .then(function(data) {
+                    // eslint-disable-next-line promise/always-return
                     if (data.success) {
                         window.location.reload();
                     } else {
@@ -366,7 +451,7 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
             CMID = cmid;
             WB_ID = wbid;
             IS_SUBMITTED = isSubmitted;
-            IS_REANSWER  = isReanswer || false;
+            IS_REANSWER = isReanswer || false;
 
             if (!IS_SUBMITTED || IS_REANSWER) {
                 bindAutoSave();
@@ -378,4 +463,4 @@ define('mod_smartworkbook/smartworkbook', ['core/notification'], function(Notifi
             }
         }
     };
-});
+                });

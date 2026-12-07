@@ -26,12 +26,20 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
+/**
+ * Mod smartworkbook mod form.
+ *
+ * @package    mod_smartworkbook
+ */
 class mod_smartworkbook_mod_form extends moodleform_mod {
+    /**
+     * Definition.
+     */
     public function definition() {
         global $CFG;
         $mform = $this->_form;
 
-        // ---- General ---------------------------------------------------------
+        // General.
         $mform->addElement('header', 'general', get_string('general', 'form'));
 
         $mform->addElement('text', 'name', get_string('name'), ['size' => '64']);
@@ -41,7 +49,7 @@ class mod_smartworkbook_mod_form extends moodleform_mod {
 
         $this->standard_intro_elements();
 
-        // ---- Grade -----------------------------------------------------------
+        // Grade.
         $mform->addElement('header', 'gradinghdr', get_string('grade', 'smartworkbook'));
 
         // Maximum grade is always 100 — raw marks are scaled to a percentage automatically.
@@ -52,11 +60,12 @@ class mod_smartworkbook_mod_form extends moodleform_mod {
         // Passing Grade Percentage — stored as gradepass in the gradebook item.
         // Because grademax is fixed at 100, the gradepass value is identical to the percentage.
         $mform->addElement('text', 'gradepass', get_string('gradepasspercentage', 'smartworkbook'), ['size' => '5']);
-        $mform->setType('gradepass', PARAM_RAW); // pipeline-ignore: PARAM_RAW — free-form rich text/HTML, escaped or format_text()d on output
+        // Free-form rich text/HTML, escaped or format_text()d on output.
+        $mform->setType('gradepass', PARAM_RAW); // Pipeline-ignore: PARAM_RAW see above.
         $mform->setDefault('gradepass', '');
         $mform->addHelpButton('gradepass', 'gradepasspercentage', 'smartworkbook');
 
-        // ---- Workbook display options ----------------------------------------
+        // Workbook display options.
         $mform->addElement('header', 'displayoptionshdr', get_string('displayoptions', 'smartworkbook'));
 
         $mform->addElement('advcheckbox', 'showstudentname', get_string('showstudentname', 'smartworkbook'));
@@ -71,11 +80,16 @@ class mod_smartworkbook_mod_form extends moodleform_mod {
         $mform->setDefault('numgroupmembers', 0);
         $mform->addHelpButton('numgroupmembers', 'numgroupmembers', 'smartworkbook');
 
-        // ---- Standard elements -----------------------------------------------
+        // Standard elements.
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
     }
 
+    /**
+     * Data preprocessing.
+     *
+     * @param mixed $defaultvalues
+     */
     public function data_preprocessing(&$defaultvalues) {
         parent::data_preprocessing($defaultvalues);
 
@@ -99,6 +113,12 @@ class mod_smartworkbook_mod_form extends moodleform_mod {
         }
     }
 
+    /**
+     * Validation.
+     *
+     * @param \stdClass $data
+     * @param mixed $files
+     */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
 

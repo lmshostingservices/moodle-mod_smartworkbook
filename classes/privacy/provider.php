@@ -41,10 +41,9 @@ use core_privacy\local\request\writer;
  * external locations.
  */
 class provider implements
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\core_userlist_provider,
-        \core_privacy\local\request\plugin\provider {
-
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Describe stored and exported personal data.
      *
@@ -128,13 +127,22 @@ class provider implements
                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
                  JOIN {smartworkbook} w ON w.id = cm.instance";
 
-        $userlist->add_from_sql('userid',
-            "SELECT s.userid $base JOIN {smartworkbook_submission} s ON s.workbookid = w.id WHERE cm.id = :cmid", $params);
-        $userlist->add_from_sql('graderid',
+        $userlist->add_from_sql(
+            'userid',
+            "SELECT s.userid $base JOIN {smartworkbook_submission} s ON s.workbookid = w.id WHERE cm.id = :cmid",
+            $params
+        );
+        $userlist->add_from_sql(
+            'graderid',
             "SELECT s.graderid $base JOIN {smartworkbook_submission} s ON s.workbookid = w.id
-              WHERE cm.id = :cmid AND s.graderid IS NOT NULL", $params);
-        $userlist->add_from_sql('userid',
-            "SELECT r.userid $base JOIN {smartworkbook_response} r ON r.workbookid = w.id WHERE cm.id = :cmid", $params);
+              WHERE cm.id = :cmid AND s.graderid IS NOT NULL",
+            $params
+        );
+        $userlist->add_from_sql(
+            'userid',
+            "SELECT r.userid $base JOIN {smartworkbook_response} r ON r.workbookid = w.id WHERE cm.id = :cmid",
+            $params
+        );
     }
 
     /**
@@ -156,8 +164,12 @@ class provider implements
             }
             $workbookid = $cm->instance;
 
-            $questions = $DB->get_records('smartworkbook_question', ['workbookid' => $workbookid], 'sortorder ASC',
-                'id, label, questiontext, qtype');
+            $questions = $DB->get_records(
+                'smartworkbook_question',
+                ['workbookid' => $workbookid],
+                'sortorder ASC',
+                'id, label, questiontext, qtype'
+            );
 
             $answers = [];
             $responses = $DB->get_records('smartworkbook_response', ['workbookid' => $workbookid, 'userid' => $userid]);
@@ -288,8 +300,12 @@ class provider implements
         [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         $params = ['wbid' => $workbookid] + $inparams;
 
-        $subids = $DB->get_fieldset_select('smartworkbook_submission', 'id',
-            "workbookid = :wbid AND userid $insql", $params);
+        $subids = $DB->get_fieldset_select(
+            'smartworkbook_submission',
+            'id',
+            "workbookid = :wbid AND userid $insql",
+            $params
+        );
         if ($subids) {
             $DB->delete_records_list('smartworkbook_mark', 'submissionid', $subids);
             $DB->delete_records_list('smartworkbook_submission', 'id', $subids);
