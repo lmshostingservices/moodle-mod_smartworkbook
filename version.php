@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_smartworkbook';
-$plugin->version   = 2026112601;
+$plugin->version   = 2026120700;
 $plugin->requires  = 2022112800;
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.1.1';
-$plugin->supported = [401, 500];
+$plugin->release   = '1.1.2';
+$plugin->supported = [401, 503];
