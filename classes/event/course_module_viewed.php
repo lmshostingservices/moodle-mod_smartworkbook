@@ -20,7 +20,7 @@ namespace mod_smartworkbook\event;
  * Event fired when an AI Smart Workbook activity is viewed.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class course_module_viewed extends \core\event\course_module_viewed {

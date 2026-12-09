@@ -24,7 +24,7 @@ namespace mod_smartworkbook\local\byok;
  * credit steps. Each method takes the JSON body the plugin would send and returns [HTTP status, response body].
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class engine {

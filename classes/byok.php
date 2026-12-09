@@ -21,12 +21,12 @@ use mod_smartworkbook\local\byok\engine;
 /**
  * Bring your own AI: runs the Smart Workbook AI steps on this site's own AI instead of LMS Labs credits.
  *
- * When AI Grader Central Config (local_aiconfig) has a Bring your own AI licence and its Text service is set to
+ * When LMS Labs Central Config (local_aiconfig) has a Bring your own AI licence and its Text service is set to
  * Moodle AI or the site's own key, Word conversion, AI marking and model answers run here with the service's
  * own prompts and checks ({@see engine}). PDF workbooks still go to LMS Labs, which reads them with its PDF parser.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class byok {

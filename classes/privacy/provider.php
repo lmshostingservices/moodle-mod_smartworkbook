@@ -18,7 +18,7 @@
  * Privacy Subsystem implementation for mod_smartworkbook.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -36,7 +36,7 @@ use core_privacy\local\request\writer;
 /**
  * Privacy provider: student responses, submissions and per-question marks.
  *
- * Student answers are sent to the external AI Grader service for marking, and
+ * Student answers are sent to the external LMS Labs service for marking, and
  * uploaded teacher documents are sent for conversion; both are declared as
  * external locations.
  */
