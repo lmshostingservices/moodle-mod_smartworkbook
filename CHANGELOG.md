@@ -4,6 +4,7 @@
 
 ### Changed
 - Settings, error messages and the privacy description now say LMS Labs instead of the old AI Grader name. Nothing changes for teachers or learners.
+- README rewritten: it described an old metadata-only release. It now covers what the plugin does, requirements, credits and privacy.
 
 ## 1.1.2 (2026-12-07)
 

@@ -1,25 +1,41 @@
-# mod_smartworkbook
+# AI Smart Workbook
+
+Release: 1.1.3
+Component: mod_smartworkbook
 
 ## Summary
-Metadata-only recovery release 1.0.76 of the mod_smartworkbook Moodle plugin.
+AI Smart Workbook turns a teacher's Word or PDF workbook into an online workbook that learners fill in inside Moodle, with optional AI-suggested marks that the teacher reviews.
 
 ## Description
-This archive preserves the runtime code from release 1.0.75. Only package release metadata and documentation were updated to restore exact-artifact release verification. No new runtime features or behaviour changes are introduced.
+Teachers upload a workbook (.docx or .pdf). The plugin extracts the questions, headings, instructions, tables, images and marks, and builds an online workbook. Teachers can also add or edit questions by hand: short answer, extended response, yes/no, rating, table, heading, image or video. Optionally, model answers can be generated for every question and edited.
 
-## Bring your own AI
-With a Bring your own AI licence in AI Grader Central Config (local_aiconfig), the site can use its own AI instead of LMS Labs credits. When the Text service there is set to Moodle AI or the site's own key:
+Learners open the activity, type their answers (saved as they go) and submit. Teachers mark each submission in the marking console. With AI marking on, each answer gets a suggested mark and comment, compared against the model answers; the teacher ticks, adjusts or overrides each one, then releases feedback. Marks go to the Moodle gradebook. Manual grading mode turns AI marking off and uses a grading checklist instead.
 
-- **Word (.docx) workbooks** are read and converted on the site itself, with the same reading rules, instructions and checks as the LMS Labs service. No credits are used.
-- **AI marking** and **model answers** run on the site's own AI. No credits are used.
-- **PDF workbooks** still go to LMS Labs (it reads PDFs with its own parser) and use 15 credits. Upload the Word version to stay on your own AI.
+## Features
+- Convert a Word or PDF workbook into an online workbook.
+- Question editor with eight question types, document and list views.
+- Optional AI model answers.
+- Learner autosave, submit, and re-answer requests from the teacher.
+- Student name and group member name fields.
+- AI-suggested marks and comments, always reviewed by the teacher before release.
+- Manual grading mode with no AI.
+- Grades written to the Moodle gradebook.
 
-Teachers see a "Your own AI" badge on the upload card, and the confirmation messages say no credits are used. Sites without the licence keep working exactly as before.
+## Requirements
+- Moodle 4.1 to 5.3.
+- An LMS Labs account (Site ID and API key from lms-labs.com), entered in LMS Labs Central Config (local_aiconfig) or the plugin settings, for the AI features. Credits: 15 per workbook conversion, 3 for model answers, 5 per student for AI marking. Building workbooks by hand, learner submissions and manual grading use no credits.
+- Bring your own AI: with that licence in Central Config, Word conversion, model answers and AI marking run on the site's own AI with no credits. PDF conversion still uses LMS Labs.
 
-## Release identity
-Component: mod_smartworkbook. Release: 1.1.0. Numeric version: 2026112600. Date: 2026-11-26.
+## Privacy
+- Stored in Moodle: learner answers, submissions, marks and teacher feedback, and names entered on the workbook. Exported and deleted through Moodle's privacy API.
+- Sent to lms-labs.com (or the site's own AI provider with Bring your own AI): the uploaded workbook for conversion, and learner answers when a teacher runs AI marking.
 
 ## Installation
-- Install through the Moodle plugin installation interface and complete the standard upgrade.
+Install the release ZIP through Site administration > Plugins > Install plugins, then complete the upgrade. Add "AI Smart Workbook" to a course as an activity.
+
+## Support
+- Documentation: https://lms-labs.com/docs/smart-workbook
+- Issues: https://github.com/lmshostingservices/moodle-mod_smartworkbook/issues
 
 ## Licence
-GNU GPL v3 or later. See LICENSE in this package.
+GNU GPL v3 or later.
