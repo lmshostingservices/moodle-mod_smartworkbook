@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 (2026-12-09)
+
+### Changed
+- Settings, error messages and the privacy description now say LMS Labs instead of the old AI Grader name. Nothing changes for teachers or learners.
+
 ## 1.1.2 (2026-12-07)
 
 ### Changed

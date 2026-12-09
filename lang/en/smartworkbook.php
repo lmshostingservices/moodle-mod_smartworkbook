@@ -18,7 +18,7 @@
  * AI Smart Workbook - English language strings.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -59,13 +59,13 @@ $string['editquestion']        = 'Edit question';
 $string['error_alreadyreleased'] = 'Grades for this submission have already been released. Request a re-answer from the student before ' .
     'marking it again.';
 $string['error_alreadysubmitted'] = 'You have already submitted this workbook.';
-$string['error_conversion']    = 'Conversion failed. Please check your AI Grader credits and try again.';
+$string['error_conversion']    = 'Conversion failed. Please check your LMS Labs credits and try again.';
 $string['error_filetype']      = 'Only .docx and .pdf files are supported.';
 $string['error_hasstudentdata'] = 'Students have already started this workbook. Re-converting would replace every question and orphan ' .
     'their answers. Create a new AI Smart Workbook activity for the new document instead.';
-$string['error_insufficientcredits'] = 'Insufficient AI Grader credits. Please top up your credits and try again.';
+$string['error_insufficientcredits'] = 'Insufficient LMS Labs credits. Please top up your credits and try again.';
 $string['error_marking']       = 'AI marking failed. Please try again.';
-$string['error_nocredentials'] = 'AI Grader credentials not configured. Please install and configure the AI Central Config plugin.';
+$string['error_nocredentials'] = 'LMS Labs credentials not configured. Please install and configure the AI Central Config plugin.';
 $string['error_nofile']        = 'Please select a file to upload.';
 $string['error_notpublished']  = 'This workbook has not been published yet.';
 $string['feedbackreleased']    = 'Your results are available.';
@@ -114,9 +114,9 @@ $string['pluginname']            = 'AI Smart Workbook';
 $string['preview_banner']      = 'Teacher Preview &mdash; This is how your workbook appears to students. Autosave and submission are ' .
     'disabled here. To experience the full student workflow, <strong>log in to Moodle as a real ' .
     'student</strong>.';
-$string['privacy:metadata:aigrader']                       = 'Student answers are sent to the external AI Grader service (lms-labs.com) to be marked.';
+$string['privacy:metadata:aigrader']                       = 'Student answers are sent to the external LMS Labs service (lms-labs.com) to be marked.';
 $string['privacy:metadata:aigrader:responsetext']          = 'The student\'s answers to the workbook questions.';
-$string['privacy:metadata:byok_aiprovider'] = 'When the site uses its own AI (Bring your own AI in AI Grader Central Config), workbook text and ' .
+$string['privacy:metadata:byok_aiprovider'] = 'When the site uses its own AI (Bring your own AI in LMS Labs Central Config), workbook text and ' .
     'student answers are sent to the AI service the site administrator chose instead of LMS Labs.';
 $string['privacy:metadata:byok_aiprovider:responsetext'] = 'The student\'s answers to the workbook questions, for AI marking.';
 $string['privacy:metadata:byok_aiprovider:workbook'] = 'The text of the uploaded workbook and its questions, for conversion and model answers.';

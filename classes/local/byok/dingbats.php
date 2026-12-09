@@ -20,7 +20,7 @@ namespace mod_smartworkbook\local\byok;
  * Word symbol fonts to Unicode, as the dingbat-to-unicode package mammoth uses for w:sym.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dingbats {

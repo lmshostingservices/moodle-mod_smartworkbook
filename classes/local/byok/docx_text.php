@@ -27,7 +27,7 @@ namespace mod_smartworkbook\local\byok;
  * own tooling (mammoth/style-map) is not read, and broken XML is refused by libxml where xmldom may differ.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class docx_text {

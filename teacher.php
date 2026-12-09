@@ -18,7 +18,7 @@
  * AI Smart Workbook - Teacher dashboard.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -44,7 +44,7 @@ $swownaibadge = '<span class="sw-ownai-badge"><i class="fa fa-key" aria-hidden="
     . get_string('byok_badge', 'smartworkbook') . '</span>';
 
 // Platform manual-grading availability check
-// Asks the AI Grader platform whether manual grading is permitted for this
+// Asks the LMS Labs platform whether manual grading is permitted for this
 // client/course/activity. Defaults to true (allowed) on any error or timeout.
 $platformmgallowed      = true;
 $platformpassingpct     = null;  // Integer 1-100 or null (no platform override).

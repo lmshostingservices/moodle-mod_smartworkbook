@@ -31,7 +31,7 @@ use mod_smartworkbook\local\byok\engine;
  * with identical results; these tests cover the wiring into the plugin.
  *
  * @package    mod_smartworkbook
- * @copyright  2026 AI Grader <support@lmshostingservices.com>
+ * @copyright  2026 LMS Labs <support@lmshostingservices.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_smartworkbook\byok
  * @covers     \mod_smartworkbook\local\byok\engine
@@ -56,7 +56,7 @@ final class byok_test extends \advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         if (!class_exists('\local_aiconfig\byok\ai')) {
-            $this->markTestSkipped('AI Grader Central Config with Bring your own AI is not installed.');
+            $this->markTestSkipped('LMS Labs Central Config with Bring your own AI is not installed.');
         }
         $this->resetAfterTest();
         $pair = sodium_crypto_sign_keypair();
